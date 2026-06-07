@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Owner Control Center — V2</title>
+  <style>
+    :root {
+      --bg: #f5efe4;
+      --ink: #111814;
+      --muted: #687069;
+      --green: #0d3b2e;
+      --green2: #145642;
+      --gold: #c9a24d;
+      --card: rgba(255,255,255,.88);
+      --line: rgba(17,24,20,.11);
+      --shadow: 0 24px 70px rgba(13,59,46,.13);
+      --red: #b42318;
+      --orange: #b7791f;
+      --ok: #087443;
+      --softgreen: #e8f2ee;
+      --softred: #fff1f0;
+      --softorange: #fff7e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(201,162,77,.24), transparent 30%),
+        radial-gradient(circle at 86% 8%, rgba(13,59,46,.18), transparent 32%),
+        linear-gradient(135deg, #fbf7ef, var(--bg));
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1480px; margin: auto; padding: 28px; }
+    .hero {
+      background: linear-gradient(135deg, var(--green), var(--green2));
+      color: white;
+      border-radius: 34px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:after {
+      content: "";
+      width: 360px; height: 360px;
+      border-radius: 999px;
+      background: rgba(201,162,77,.18);
+      position: absolute; right: -120px; top: -130px;
+    }
+    .top { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+    .brand { display: flex; gap: 14px; align-items: center; }
+    .logo {
+      width: 52px; height: 52px; border-radius: 18px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #f6d77b, var(--gold));
+      color: var(--green);
+      font-weight: 950;
+      box-shadow: 0 16px 38px rgba(0,0,0,.18);
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: -.04em; }
+    .brand p { margin: 4px 0 0; color: rgba(255,255,255,.72); }
+    .pill {
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.12);
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: rgba(255,255,255,.88);
+      font-size: 13px;
+      backdrop-filter: blur(9px);
+      white-space: nowrap;
+    }
+    .hero-body { position: relative; z-index: 2; margin-top: 28px; display: grid; grid-template-columns: 1.4fr .6fr; gap: 20px; }
+    .note {
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 24px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .label { color: #f6d77b; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 850; margin-bottom: 10px; }
+    .note h2 { margin: 0; font-size: 27px; letter-spacing: -.04em; }
+    .note p { color: rgba(255,255,255,.78); line-height: 1.55; margin: 12px 0 0; }
+    .score {
+      background: rgba(255,255,255,.94);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 18px 44px rgba(0,0,0,.15);
+    }
+    .score small { color: var(--muted); font-weight: 750; }
+    .score strong { display: block; font-size: 46px; letter-spacing: -.06em; color: var(--green); margin-top: 3px; }
+    .score p { color: var(--muted); line-height: 1.45; margin: 6px 0 0; }
+
+    .grid { display: grid; gap: 18px; margin-top: 22px; }
+    .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .main { grid-template-columns: 1.1fr .9fr; }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .kpi-title { color: var(--muted); font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; gap: 8px; }
+    .kpi-value { font-size: 28px; font-weight: 950; letter-spacing: -.05em; margin-top: 12px; }
+    .kpi-sub { color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 7px; }
+    .ok { color: var(--ok); } .bad { color: var(--red); } .warn { color: var(--orange); }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+    .section-title h3 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
+    .section-title span { color: var(--muted); font-size: 13px; }
+    .insights { display: grid; gap: 12px; }
+    .insight {
+      display: grid; grid-template-columns: 38px 1fr; gap: 12px;
+      padding: 14px; border-radius: 17px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.58);
+    }
+    .badge {
+      width: 38px; height: 38px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: var(--softgreen); color: var(--green); font-weight: 950;
+    }
+    .insight.danger .badge { background: var(--softred); color: var(--red); }
+    .insight.warning .badge { background: var(--softorange); color: var(--orange); }
+    .insight strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .insight p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 13px; text-align: left; }
+    th { color: var(--muted); font-weight: 850; }
+    td:last-child, th:last-child { text-align: right; }
+    .tag { padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; display: inline-block; }
+    .tag.ok { background: var(--softgreen); }
+    .tag.bad { background: var(--softred); }
+    .tag.warn { background: var(--softorange); }
+    .barrow { margin: 14px 0; }
+    .barlabel { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 800; margin-bottom: 7px; }
+    .track { height: 12px; background: rgba(13,59,46,.10); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .8s ease; }
+    .empty { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .footer { text-align: center; color: var(--muted); font-size: 13px; margin: 24px 0 0; }
+    @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(2, 1fr); } .hero-body, .main, .three { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .wrap { padding: 14px; } .hero { padding: 23px; border-radius: 25px; } .top { flex-direction: column; } .kpis { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="top">
+        <div class="brand">
+          <div class="logo">R</div>
+          <div>
+            <h1>Owner Control Center V2</h1>
+            <p>Finance, stock, inventaire, dépenses et alertes opérationnelles</p>
+          </div>
+        </div>
+        <div class="pill" id="updated">Connexion aux données...</div>
+      </div>
+
+      <div class="hero-body">
+        <div class="note">
+          <div class="label">Brief propriétaire</div>
+          <h2 id="headline">Analyse opérationnelle en cours...</h2>
+          <p id="summaryText">Lecture des ventes, des coûts, du stock, de l’inventaire et des dépenses depuis Google Sheets.</p>
+        </div>
+        <div class="score">
+          <small>Score de contrôle opérationnel</small>
+          <strong id="controlScore">--</strong>
+          <p id="scoreText">Score calculé selon marge, caisse, stock, inventaire et justificatifs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid kpis">
+      <div class="card"><div class="kpi-title">CA TTC mois <span>Ventes</span></div><div class="kpi-value" id="caMonth">--</div><div class="kpi-sub">Chiffre d’affaires saisi</div></div>
+      <div class="card"><div class="kpi-title">Résultat estimé <span>Profit</span></div><div class="kpi-value" id="result">--</div><div class="kpi-sub">Marge brute moins dépenses</div></div>
+      <div class="card"><div class="kpi-title">Valeur stock <span>Stock</span></div><div class="kpi-value" id="stockValue">--</div><div class="kpi-sub" id="stockSub">Produits et alertes</div></div>
+      <div class="card"><div class="kpi-title">Dépenses mois <span>Charges</span></div><div class="kpi-value" id="expenses">--</div><div class="kpi-sub" id="expensesSub">Contrôle justificatifs</div></div>
+      <div class="card"><div class="kpi-title">Écart inventaire <span>Audit</span></div><div class="kpi-value" id="inventoryGap">--</div><div class="kpi-sub" id="inventorySub">Stock réel vs théorique</div></div>
+    </section>
+
+    <section class="grid main">
+      <div class="card">
+        <div class="section-title"><h3>Insights & recommandations</h3><span>Langage naturel</span></div>
+        <div class="insights" id="insights"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h3>Répartition des paiements</h3><span>Encaissements</span></div>
+        <div class="barrow"><div class="barlabel"><span>Espèces</span><span id="cashLabel">--</span></div><div class="track"><div class="fill" id="cashBar"></div></div></div>
+        <div class="barrow"><div class="barlabel"><span>Carte</span><span id="cardLabel">--</span></div><div class="track"><div class="fill" id="cardBar"></div></div></div>
+        <div class="barrow"><div class="barlabel"><span>Livraison</span><span id="deliveryLabel">--</span></div><div class="track"><div class="fill" id="deliveryBar"></div></div></div>
+      </div>
+    </section>
+
+    <section class="grid three">
+      <div class="card">
+        <div class="section-title"><h3>Alertes stock</h3><span>Rupture / sous seuil</span></div>
+        <div id="stockAlerts"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h3>Dépenses par catégorie</h3><span>Top postes</span></div>
+        <div id="expenseCategories"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h3>Écarts inventaire</h3><span>Pertes / anomalies</span></div>
+        <div id="inventoryAlerts"></div>
+      </div>
+    </section>
+
+    <section class="grid main">
+      <div class="card">
+        <div class="section-title"><h3>Top valeur stock</h3><span>Capital immobilisé</span></div>
+        <div id="topStockValue"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h3>Top dépenses</h3><span>Contrôle propriétaire</span></div>
+        <div id="topExpenses"></div>
+      </div>
+    </section>
+
+    <div class="footer">V2 — Dashboard connecté à Google Sheets via Apps Script API.</div>
+  </main>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzUzUDct5rQtklNsFlGBul_-Xm43XBTdlNq7tW43mzmyY5Phspm8uwQ9jIjvS7U1FQ4/exec?token=ceo_restaurant_2026_secret&action=full";
+const $ = id => document.getElementById(id);
+
+function mad(v) { return Math.round(Number(v || 0)).toLocaleString("fr-FR") + " MAD"; }
+function pct(v) { return (Number(v || 0) * 100).toFixed(1).replace(".", ",") + "%"; }
+function ratio(a,b) { return b > 0 ? a / b : 0; }
+function cls(v) { return v < 0 ? "bad" : "ok"; }
+
+function table(headers, rows, emptyText) {
+  if (!rows || rows.length === 0) return `<p class="empty">${emptyText}</p>`;
+  return `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+
+function setPaymentBars(summary) {
+  const p = summary.repartition_paiement || {};
+  const cash = Number(p.especes || 0), card = Number(p.carte || 0), delivery = Number(p.livraison || 0);
+  const total = cash + card + delivery;
+  $("cashLabel").textContent = mad(cash) + " · " + pct(ratio(cash, total));
+  $("cardLabel").textContent = mad(card) + " · " + pct(ratio(card, total));
+  $("deliveryLabel").textContent = mad(delivery) + " · " + pct(ratio(delivery, total));
+  $("cashBar").style.width = ratio(cash, total) * 100 + "%";
+  $("cardBar").style.width = ratio(card, total) * 100 + "%";
+  $("deliveryBar").style.width = ratio(delivery, total) * 100 + "%";
+}
+
+function calcScore(s, stock, dep, inv) {
+  let score = 100;
+  if ((s.resultat_estime || 0) < 0) score -= 25;
+  if ((s.taux_marge || 0) < 0.55) score -= 15;
+  if (Math.abs(s.ecart_caisse_mois || 0) > 100) score -= 12;
+  if ((stock.nb_alertes || 0) > 0) score -= Math.min(18, stock.nb_alertes * 4);
+  if ((dep.sans_justificatif || 0) > 0) score -= Math.min(12, dep.sans_justificatif * 3);
+  if (Math.abs(inv.valeur_ecarts || 0) > 0) score -= Math.min(18, Math.abs(inv.valeur_ecarts || 0) / 100);
+  return Math.max(0, Math.round(score));
+}
+
+function buildInsights(s, stock, dep, inv) {
+  const insights = [];
+  const costRatio = ratio(s.achats_ht_mois || 0, s.ca_ht_mois || 0);
+
+  insights.push({
+    type: (s.resultat_estime || 0) >= 0 ? "ok" : "danger",
+    icon: (s.resultat_estime || 0) >= 0 ? "✓" : "!",
+    title: (s.resultat_estime || 0) >= 0 ? "Rentabilité positive" : "Résultat négatif à corriger",
+    text: `Résultat estimé : ${mad(s.resultat_estime)}. CA TTC : ${mad(s.ca_ttc_mois)}, marge brute : ${mad(s.marge_brute)}.`
+  });
+
+  insights.push({
+    type: costRatio <= 0.35 ? "ok" : "warning",
+    icon: costRatio <= 0.35 ? "✓" : "!",
+    title: costRatio <= 0.35 ? "Coût matière maîtrisé" : "Coût matière à surveiller",
+    text: `Les achats HT représentent ${pct(costRatio)} du CA HT. Objectif conseillé : rester autour de 30 % à 35 % selon le concept.`
+  });
+
+  if ((stock.nb_alertes || 0) > 0) {
+    insights.push({ type: "danger", icon: "!", title: "Alertes stock actives", text: `${stock.nb_alertes} produit(s) sont en rupture, sous seuil ou en stock faible. Priorité : contrôler les produits critiques avant le service.` });
+  } else {
+    insights.push({ type: "ok", icon: "✓", title: "Stock sans alerte critique", text: "Aucune rupture ou sous-seuil détecté dans les données stock disponibles." });
+  }
+
+  if ((dep.sans_justificatif || 0) > 0) {
+    insights.push({ type: "warning", icon: "□", title: "Dépenses sans justificatif", text: `${dep.sans_justificatif} dépense(s) n’ont pas de justificatif. Cela peut créer un risque comptable et un manque de contrôle interne.` });
+  }
+
+  if (Math.abs(inv.valeur_ecarts || 0) > 0) {
+    insights.push({ type: "warning", icon: "~", title: "Écart inventaire détecté", text: `La valeur nette des écarts d’inventaire est de ${mad(inv.valeur_ecarts)}. Analysez les produits avec les plus gros écarts.` });
+  } else {
+    insights.push({ type: "ok", icon: "✓", title: "Inventaire sans écart déclaré", text: "Aucun écart d’inventaire n’est détecté ou la feuille Inventaire n’est pas encore renseignée." });
+  }
+
+  return insights;
+}
+
+function insightHTML(i) {
+  const c = i.type === "danger" ? "danger" : i.type === "warning" ? "warning" : "";
+  return `<div class="insight ${c}"><div class="badge">${i.icon}</div><div><strong>${i.title}</strong><p>${i.text}</p></div></div>`;
+}
+
+function render(data) {
+  const s = data.summary || {};
+  const stock = data.stock || {};
+  const dep = data.depenses || {};
+  const inv = data.inventaire || {};
+
+  $("caMonth").textContent = mad(s.ca_ttc_mois);
+  $("result").textContent = mad(s.resultat_estime);
+  $("result").className = "kpi-value " + cls(s.resultat_estime || 0);
+  $("stockValue").textContent = mad(stock.valeur_stock_totale);
+  $("stockSub").textContent = `${stock.nb_produits || 0} produits · ${stock.nb_alertes || 0} alertes`;
+  $("expenses").textContent = mad(dep.total_depenses);
+  $("expensesSub").textContent = `${dep.nb_depenses || 0} lignes · ${dep.sans_justificatif || 0} sans justificatif`;
+  $("inventoryGap").textContent = mad(inv.valeur_ecarts);
+  $("inventoryGap").className = "kpi-value " + (Math.abs(inv.valeur_ecarts || 0) > 0 ? "warn" : "ok");
+  $("inventorySub").textContent = `${inv.ecarts_negatifs || 0} écarts négatifs · ${inv.ecarts_positifs || 0} positifs`;
+
+  const score = calcScore(s, stock, dep, inv);
+  $("controlScore").textContent = score + "/100";
+  $("scoreText").textContent = score >= 85 ? "Contrôle opérationnel fort : les indicateurs critiques sont maîtrisés." : score >= 65 ? "Contrôle correct, avec quelques points à surveiller." : "Contrôle fragile : priorisez stock, inventaire, justificatifs et caisse.";
+
+  $("headline").textContent = (s.resultat_estime || 0) >= 0
+    ? `Le restaurant est rentable, mais le contrôle opérationnel doit rester quotidien.`
+    : `Le restaurant doit corriger rapidement ses coûts et ses anomalies.`;
+
+  $("summaryText").textContent =
+    `Sur ${s.periode}, le CA TTC est de ${mad(s.ca_ttc_mois)} avec un résultat estimé de ${mad(s.resultat_estime)}. ` +
+    `Le stock vaut ${mad(stock.valeur_stock_totale)}, les dépenses du mois sont de ${mad(dep.total_depenses)} et l’écart d’inventaire net est de ${mad(inv.valeur_ecarts)}.`;
+
+  $("insights").innerHTML = buildInsights(s, stock, dep, inv).map(insightHTML).join("");
+  setPaymentBars(s);
+
+  $("stockAlerts").innerHTML = table(
+    ["Produit", "Stock", "Statut"],
+    (stock.alertes || []).slice(0, 7).map(x => `<tr><td>${x.produit}</td><td>${x.stock_final}</td><td><span class="tag ${x.statut === "Rupture" ? "bad" : "warn"}">${x.statut}</span></td></tr>`),
+    "Aucune alerte stock. Ajoutez une colonne Seuil minimum pour un contrôle plus précis."
+  );
+
+  $("expenseCategories").innerHTML = table(
+    ["Catégorie", "Montant"],
+    (dep.par_categorie || []).slice(0, 7).map(x => `<tr><td>${x.categorie}</td><td>${mad(x.montant)}</td></tr>`),
+    "Aucune dépense trouvée pour le mois actuel."
+  );
+
+  $("inventoryAlerts").innerHTML = table(
+    ["Produit", "Écart", "Valeur"],
+    (inv.top_ecarts || []).slice(0, 7).map(x => `<tr><td>${x.produit}</td><td>${x.ecart_quantite}</td><td>${mad(x.valeur_ecart)}</td></tr>`),
+    "Aucun écart d’inventaire trouvé. Créez/remplissez la feuille Inventaire."
+  );
+
+  $("topStockValue").innerHTML = table(
+    ["Produit", "Catégorie", "Valeur"],
+    (stock.top_valeur_stock || []).slice(0, 8).map(x => `<tr><td>${x.produit}</td><td>${x.categorie || "-"}</td><td>${mad(x.valeur_stock)}</td></tr>`),
+    "Aucune donnée de stock disponible."
+  );
+
+  $("topExpenses").innerHTML = table(
+    ["Date", "Poste", "Montant"],
+    (dep.top_depenses || []).slice(0, 8).map(x => `<tr><td>${x.date}</td><td>${x.categorie}</td><td>${mad(x.montant)}</td></tr>`),
+    "Aucune dépense disponible."
+  );
+
+  $("updated").textContent = "Mis à jour : " + (data.generated_at || new Date().toLocaleString("fr-FR"));
+}
+
+async function load() {
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Erreur API");
+    render(data);
+  } catch(e) {
+    console.error(e);
+    $("headline").textContent = "Impossible de charger la V2.";
+    $("summaryText").textContent = "Vérifiez que le nouveau code Apps Script est bien déployé en New version et que l’action full fonctionne.";
+    $("updated").textContent = "Erreur de connexion";
+  }
+}
+
+load();
+</script>
+</body>
+</html>
